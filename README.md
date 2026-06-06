@@ -1,36 +1,35 @@
 # Claude Usage Tray
 
-A native Linux system tray app that shows your **Anthropic Claude API usage** — tokens, messages, estimated cost, and model breakdown — right in your taskbar.
-
-![screenshot placeholder](assets/screenshot.png)
-
----
-
-## Features
-
-- **Live token counter** in the menu bar — input + output tokens, updated every minute
-- **Estimated cost** based on current Anthropic pricing
-- **Model breakdown** — see usage split across Sonnet, Opus, Haiku, etc.
-- **One-click refresh** and configurable polling interval
-- **Secure API key storage** in `~/.config/claude-usage-tray/config.json` (chmod 600)
-- **Autostart** on login via `.desktop` entry
-- Works on **GNOME, KDE (with KStatusNotifierItem), XFCE, Budgie, Cinnamon**
+A native Linux system tray app that shows your **Anthropic Claude API usage** — tokens used, messages sent, estimated cost, and per-model breakdown — right in your taskbar. Updates every minute automatically.
 
 ---
 
 ## Quick install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/manuutechy/claude-usage-tray/main/scripts/install.sh | bash
+cd ~ && curl -fsSL https://raw.githubusercontent.com/manuutechy/claude-usage-tray/main/scripts/install.sh | bash
 ```
 
-Then launch:
+> **Important:** Run from your home directory (`cd ~` first). Running from inside VS Code's folder or a deleted directory will cause a `getcwd` error.
+
+Then launch it:
 
 ```bash
 claude-tray
 ```
 
-> The tray icon appears in your system panel. Click it to see usage.
+> If `claude-tray` isn't found after install, either restart your terminal or run it directly: `~/.local/bin/claude-tray`
+
+---
+
+## What it shows
+
+- Token count (input + output) live in the menu bar
+- Estimated cost in USD based on current Anthropic pricing
+- Total messages sent this month
+- Per-model breakdown (Sonnet, Opus, Haiku, etc.)
+- One-click refresh
+- Auto-refreshes every 60 seconds
 
 ---
 
@@ -38,82 +37,101 @@ claude-tray
 
 | Requirement | Notes |
 |---|---|
-| Linux (X11 or XWayland) | Wayland native tray support varies by desktop |
+| Linux (X11 or XWayland) | Wayland native tray varies by desktop |
 | Python 3.10+ | Usually pre-installed |
-| GTK 3 | `python3-gi`, `gir1.2-gtk-3.0` |
-| AppIndicator3 | `gir1.2-appindicator3-0.1` |
+| GTK 3 | Installed automatically by the installer |
+| AppIndicator3 | Installed automatically by the installer |
 | Anthropic API key | [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) |
-
-The installer handles all system deps automatically on Ubuntu/Debian, Fedora, Arch, and openSUSE.
 
 ---
 
-## Manual install
+## Distro support
+
+| Distro | Status |
+|---|---|
+| Arch / Manjaro / EndeavourOS | ✅ Tested |
+| Ubuntu / Debian / Pop!\_OS | ✅ Supported |
+| Fedora / RHEL | ✅ Supported |
+| openSUSE | ✅ Supported |
+
+---
+
+## Desktop environment support
+
+| Desktop | Status | Notes |
+|---|---|---|
+| KDE Plasma | ✅ Works out of the box | |
+| XFCE | ✅ Works out of the box | |
+| Cinnamon | ✅ Works out of the box | |
+| Budgie | ✅ Works out of the box | |
+| GNOME | ⚠️ Needs extension | Install [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/) |
+| Hyprland / Sway | ⚠️ Partial | Use with `waybar` custom module |
+
+**GNOME users** — install the AppIndicator extension first:
 
 ```bash
-# 1. Install system deps (Ubuntu/Debian)
-sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-appindicator3-0.1
-
-# 2. Clone
-git clone https://github.com/manuutechy/claude-usage-tray
-cd claude-usage-tray
-
-# 3. Install
-pip3 install --user -e .
-
-# 4. Run
-export ANTHROPIC_API_KEY=sk-ant-...
-claude-tray
+sudo apt install gnome-shell-extension-appindicator   # Ubuntu/Debian
+# then enable it in the GNOME Extensions app
 ```
 
 ---
 
 ## Setting your API key
 
-**Option A — Environment variable** (recommended for devs):
+**Option A — environment variable** (recommended):
+
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+echo 'export ANTHROPIC_API_KEY=sk-ant-...' >> ~/.bashrc
+source ~/.bashrc
 claude-tray
 ```
 
-**Option B — GUI Settings dialog**:
+**Option B — GUI settings dialog**:
+
 Click the tray icon → **Settings…** → paste your key → OK.
 
-The key is saved to `~/.config/claude-usage-tray/config.json` with `chmod 600`.
+The key is saved to `~/.config/claude-usage-tray/config.json` with `chmod 600` (only you can read it).
 
 ---
 
-## Desktop / distro compatibility
-
-| Desktop | Status | Notes |
-|---|---|---|
-| GNOME | ✅ | Needs [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/) |
-| KDE Plasma | ✅ | Works out of the box |
-| XFCE | ✅ | Works out of the box |
-| Cinnamon | ✅ | Works out of the box |
-| Budgie | ✅ | Works out of the box |
-| GNOME (Wayland) | ⚠️ | Needs XWayland + AppIndicator extension |
-| Sway / Hyprland | ⚠️ | Use with `waybar` custom module instead |
-
-### GNOME users
-
-Install the AppIndicator extension first:
+## Manual install (if the one-liner fails)
 
 ```bash
-# Ubuntu 22.04+
-sudo apt install gnome-shell-extension-appindicator
-# then enable it in GNOME Extensions app, or:
-gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
+# 1. Install system deps (Arch)
+sudo pacman -Sy --needed python python-pip python-gobject gtk3 libappindicator-gtk3
+
+# 1. Install system deps (Ubuntu/Debian)
+sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-appindicator3-0.1
+
+# 2. Clone
+git clone https://github.com/manuutechy/claude-usage-tray ~/.local/share/claude-usage-tray
+
+# 3. Install (use --break-system-packages on Arch and newer distros)
+pip install --user --break-system-packages -e ~/.local/share/claude-usage-tray
+
+# 4. Add to PATH if needed
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+
+# 5. Run
+claude-tray
 ```
 
 ---
 
-## Autostart
+## Autostart on login
 
-The installer adds a `.desktop` file to `~/.config/autostart/` so the tray starts on login automatically. To disable:
+The installer automatically adds a `.desktop` file to `~/.config/autostart/` so the tray starts when you log in. To disable it:
 
 ```bash
 rm ~/.config/autostart/claude-usage-tray.desktop
+```
+
+---
+
+## Updating
+
+```bash
+git -C ~/.local/share/claude-usage-tray pull
 ```
 
 ---
@@ -124,24 +142,48 @@ rm ~/.config/autostart/claude-usage-tray.desktop
 bash ~/.local/share/claude-usage-tray/scripts/uninstall.sh
 ```
 
+To also remove your saved API key:
+
+```bash
+rm -rf ~/.config/claude-usage-tray
+```
+
 ---
 
-## Usage endpoint
+## Troubleshooting
 
-This app uses the Anthropic `/v1/usage` API endpoint. Make sure your API key has the **usage:read** permission. Keys created after June 2025 have this by default.
+**`claude-tray: command not found`**
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+# or run directly:
+~/.local/bin/claude-tray
+```
+
+**`getcwd: cannot access parent directories`**
+```bash
+cd ~
+# then re-run the install command
+```
+
+**`externally-managed-environment` pip error**
+```bash
+pip install --user --break-system-packages -e ~/.local/share/claude-usage-tray
+```
+
+**Tray icon not showing on GNOME**
+Install the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/) and log out/in.
 
 ---
 
 ## Contributing
 
-PRs welcome! Ideas for contribution:
+PRs welcome! Ideas:
 
 - [ ] Desktop notifications when cost crosses a threshold
-- [ ] Weekly/daily usage graphs in a GTK popover window
-- [ ] Waybar custom module JSON output mode (`claude-tray --waybar`)
+- [ ] Usage graph popover window
+- [ ] `--waybar` JSON output mode for tiling WM users
 - [ ] i3blocks / polybar output mode
-- [ ] macOS port (using `rumps`)
-- [ ] Windows port (using `pystray`)
+- [ ] macOS port (`rumps`)
 
 ---
 
